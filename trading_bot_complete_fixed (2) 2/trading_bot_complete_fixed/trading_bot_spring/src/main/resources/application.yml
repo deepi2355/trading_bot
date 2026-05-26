@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: trading-bot
+
+  datasource:
+
+
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/trading_bot?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata&createDatabaseIfNotExist=true}
+    username: "root"
+    password: "root"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 4
+
+  flyway:
+    enabled: false
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+    property-naming-strategy: SNAKE_CASE
+
+  task:
+    scheduling:
+      pool:
+        size: 10
+
+server:
+  port: ${SERVER_PORT:8083}
+  compression:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# ─── Trading Bot Configuration ──────────────────────────────────────────────
+trading:
+  paper-mode: ${PAPER_TRADING:true}
+  active-broker: ${ACTIVE_BROKER:paper}
+  max-trades-per-day: ${MAX_TRADES_PER_DAY:5}
+  initial-capital: ${INITIAL_CAPITAL:1000000}
+
+  risk:
+    max-daily-loss-pct: ${MAX_DAILY_LOSS_PCT:0.02}
+    max-weekly-loss-pct: ${MAX_WEEKLY_LOSS_PCT:0.04}
+    max-monthly-loss-pct: ${MAX_MONTHLY_LOSS_PCT:0.08}
+    max-position-size-pct: ${MAX_POSITION_SIZE_PCT:0.10}
+    max-portfolio-heat: ${MAX_PORTFOLIO_HEAT:0.20}
+    kelly-fraction: ${KELLY_FRACTION:0.25}
+    min-confidence: ${MIN_CONFIDENCE:0.65}
+    min-risk-reward: ${MIN_RISK_REWARD:2.0}
+
+  broker:
+    zerodha:
+      api-key: ${ZERODHA_API_KEY:}
+      api-secret: ${ZERODHA_API_SECRET:}
+      user-id: ${ZERODHA_USER_ID:}
+      totp-key: ${ZERODHA_TOTP_KEY:}
+    upstox:
+      api-key: ${UPSTOX_API_KEY:}
+      api-secret: ${UPSTOX_API_SECRET:}
+    angel:
+      api-key: ${ANGEL_API_KEY:}
+      client-id: ${ANGEL_CLIENT_ID:}
+
+  data:
+    yahoo-finance-enabled: true
+    nse-option-chain-enabled: true
+
+logging:
+  level:
+    com.tradingbot: INFO
+    org.springframework.web: WARN
+    org.hibernate: WARN
